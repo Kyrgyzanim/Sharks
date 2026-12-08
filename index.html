@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHARK — Платформа вебтунов и комиксов</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #141923;
+      --surface-2: #1c2331;
+      --border: #273142;
+      --text: #eef2f7;
+      --muted: #8b9bb4;
+      --accent: #00e5ff;
+      --accent-soft: rgba(0, 229, 255, 0.14);
+      --danger: #ff4d6d;
+      --ok: #2ee59d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 14, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 60px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+    }
+
+    .brand svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #051014;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    /* Banner */
+    .banner {
+      margin: 20px 0;
+      padding: 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #152238 0%, #101622 65%, #0c2633 100%);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .banner h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .banner p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 620px;
+    }
+
+    /* Controls */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .search-input {
+      width: 260px;
+      max-width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .cover-box {
+      aspect-ratio: 4 / 3;
+      background: var(--surface-2);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .cover-box img, .cover-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .card-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Detail view */
+    .detail-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 20px 0 36px;
+    }
+
+    .detail-top {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .detail-cover {
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-2);
+    }
+
+    .detail-cover img, .detail-cover svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chapter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .chapter-row:hover {
+      border-color: var(--accent);
+    }
+
+    .badge-read {
+      font-size: 0.75rem;
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    /* Reader */
+    .reader-wrap {
+      min-height: 100vh;
+      padding-bottom: 72px;
+    }
+
+    .reader-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.94);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .reader-bar.top { top: 0; }
+    .reader-bar.bottom {
+      top: auto;
+      bottom: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: none;
+    }
+
+    .reader-bar.hidden-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .reader-canvas {
+      margin: 64px auto 24px;
+      transition: max-width 0.2s ease, background 0.2s ease;
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .panel-item {
+      width: 100%;
+      display: block;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .panel-item img, .panel-item svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    @media (max-width: 680px) {
+      .banner {
+        grid-template-columns: 1fr;
+      }
+      .detail-top {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "shark_catalog_html_v1";
+    const PROGRESS_KEY = "shark_progress_html_v1";
+
+    function makeSvgPanel(title, subtitle, hue) {
+      return `<svg viewBox="0 0 800 460" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g${hue}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="hsl(${hue}, 65%, 18%)"/>
+            <stop offset="100%" stop-color="hsl(${(hue + 45) % 360}, 70%, 10%)"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="460" fill="url(#g${hue})"/>
+        <circle cx="650" cy="110" r="95" fill="hsla(${hue}, 85%, 60%, 0.16)"/>
+        <rect x="36" y="36" width="728" height="388" rx="14" fill="none" stroke="hsla(${hue}, 80%, 70%, 0.35)" stroke-width="2"/>
+        <text x="64" y="190" fill="#ffffff" font-size="34" font-weight="700" font-family="sans-serif">${escapeHtml(title)}</text>
+        <text x="64" y="236" fill="#cbd5e1" font-size="20" font-family="sans-serif">${escapeHtml(subtitle)}</text>
+      </svg>`;
+    }
+
+    const DEFAULT_SERIES = [
+      {
+        id: "deep-current",
+        title: "Глубокое течение",
+        author: "Артём Волков",
+        genre: "Экшен",
+        hue: 192,
+        description: "Курьер на подводном скутере находит шифр древних станций под ледяным шельфом.",
+        chapters: [
+          {
+            id: "ch-1",
+            title: "Глава 1. Сигнал на глубине",
+            panels: [
+              makeSvgPanel("Глава 1", "Сонар зафиксировал ритмичный импульс под дном.", 192),
+              makeSvgPanel("Погоня", "Турбины скутера на пределе в тёмном каньоне.", 205)
+            ]
+          },
+          {
+            id: "ch-2",
+            title: "Глава 2. Шлюз № 7",
+            panels: [
+              makeSvgPanel("Глава 2", "Старые двери открываются только при точном коде.", 180)
+            ]
+          }
+        ]
+      },
+      {
+        id: "neon-bakery",
+        title: "Пекарня в полночь",
+        author: "Марина Ким",
+        genre: "Повседневность",
+        hue: 34,
+        description: "Небольшая пекарня у вокзала, куда заходят ночные путешественники и городские духи.",
+        chapters: [
+          {
+            id: "nb-1",
+            title: "Глава 1. Тёплый кардамон",
+            panels: [
+              makeSvgPanel("Глава 1", "В 01:00 в духовке поднимается первая партия булок.", 34),
+              makeSvgPanel("Гость", "Пассажир опоздавшего поезда просит самый сладкий чай.", 22)
+            ]
+          }
+        ]
+      },
+      {
+        id: "glass-crown",
+        title: "Корона из стекла",
+        author: "Данияр Орлов",
+        genre: "Фэнтези",
+        hue: 270,
+        description: "Мастер-стеклодув создаёт линзы, способные показать скрытые нити судьбы.",
+        chapters: [
+          {
+            id: "gc-1",
+            title: "Глава 1. Осколок рассвета",
+            panels: [
+              makeSvgPanel("Глава 1", "Первый взгляд через огранённый кварц меняет правила гильдии.", 270)
+            ]
+          }
+        ]
+      }
+    ];
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function loadSeries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_SERIES;
+    }
+
+    function saveSeries(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveProgress(prog) {
+      try {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify(prog));
+      } catch (e) {}
+    }
+
+    const state = {
+      view: "catalog", // catalog | detail | reader
+      seriesList: loadSeries(),
+      progress: loadProgress(),
+      genre: "Все",
+      search: "",
+      selectedSeriesId: null,
+      selectedChapterIdx: 0,
+      readerWidth: 780,
+      readerBg: "#0b0e14",
+      barsVisible: true
+    };
+
+    function render() {
+      const app = document.getElementById("app");
+      if (state.view === "reader") {
+        app.innerHTML = renderReader();
+        bindReaderEvents();
+        return;
+      }
+
+      app.innerHTML = `
+        ${renderHeader()}
+        <main class="container">
+          ${state.view === "catalog" ? renderCatalog() : renderDetail()}
+        </main>
+        <footer>
+          <div class="container">SHARK • HTML-вебтун ридер для авторских и открытых историй</div>
+        </footer>
+      `;
+      bindMainEvents();
+    }
+
+    function renderHeader() {
+      return `
+        <header>
+          <div class="container header-inner">
+            <button class="brand" id="logoBtn">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 18C7 10 13 5 20 4C18 10 18 15 20 19H4Z" fill="#00e5ff"/>
+              </svg>
+              <span>SHARK</span>
+            </button>
+            <div class="nav-actions">
+              <button class="btn" id="catalogBtn">Каталог</button>
+              <button class="btn btn-primary" id="openCreateBtn">+ Добавить историю</button>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderCatalog() {
+      const featured = state.seriesList[0];
+      const genres = ["Все", "Экшен", "Фэнтези", "Повседневность", "Романтика"];
+      const filtered = state.seriesList.filter((item) => {
+        const matchGenre = state.genre === "Все" || item.genre === state.genre;
+        const q = state.search.trim().toLowerCase();
+        const matchSearch =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.author.toLowerCase().includes(q);
+        return matchGenre && matchSearch;
+      });
+
+      return `
+        ${featured ? `
+          <section class="banner">
+            <div>
+              <span class="tag">Тайтл дня • ${escapeHtml(featured.genre)}</span>
+              <h1>${escapeHtml(featured.title)}</h1>
+              <p>${escapeHtml(featured.description)}</p>
+            </div>
+            <button class="btn btn-primary" data-open-series="${featured.id}">Открыть тайтл</button>
+          </section>
+        ` : ""}
+
+        <div class="toolbar">
+          <div class="tabs">
+            ${genres.map((g) => `
+              <button class="tab ${state.genre === g ? "active" : ""}" data-genre="${g}">${g}</button>
+            `).join("")}
+          </div>
+          <input class="search-input" id="searchInput" type="text" placeholder="Поиск по названию или автору..." value="${escapeHtml(state.search)}" />
+        </div>
+
+        <div class="grid">
+          ${filtered.length ? filtered.map((item) => `
+            <article class="card">
+              <div class="cover-box" data-open-series="${item.id}">
+                ${item.coverDataUrl
+                  ? `<img src="${item.coverDataUrl}" alt="${escapeHtml(item.title)}" />`
+                  : makeSvgPanel(item.title, item.author, item.hue || 195)}
+              </div>
+              <div class="card-body">
+                <div class="card-title" data-open-series="${item.id}">${escapeHtml(item.title)}</div>
+                <div class="card-meta">${escapeHtml(item.author)} • ${escapeHtml(item.genre)} • Глав: ${item.chapters.length}</div>
+              </div>
+            </article>
+          `).join("") : `<p style="color: var(--muted);">Ничего не найдено.</p>`}
+        </div>
+      `;
+    }
+
+    function renderDetail() {
+      const item = state.seriesList.find((s) => s.id === state.selectedSeriesId);
+      if (!item) {
+        state.view = "catalog";
+        return renderCatalog();
+      }
+      const readSet = state.progress[item.id] || [];
+
+      return `
+        <div class="detail-box">
+          <button class="btn" id="backToCatalogBtn" style="margin-bottom: 16px;">← Назад в каталог</button>
+          <div class="detail-top">
+            <div class="detail-cover">
+              ${item.coverDataUrl
+                ? `<img src="${item.coverDataUrl}" alt="${escapeHtml(item.title)}" />`
+                : makeSvgPanel(item.title, item.author, item.hue || 195)}
+            </div>
+            <div>
+              <span class="tag">${escapeHtml(item.genre)}</span>
+              <h1 style="font-size: 1.6rem; margin-bottom: 6px;">${escapeHtml(item.title)}</h1>
+              <p style="color: var(--muted); margin-bottom: 12px;">Автор: ${escapeHtml(item.author)}</p>
+              <p style="margin-bottom: 16px;">${escapeHtml(item.description)}</p>
+              <button class="btn btn-primary" data-read-chapter="0">Начать чтение</button>
+            </div>
+          </div>
+
+          <h2 style="font-size: 1.1rem;">Главы (${item.chapters.length})</h2>
+          <div class="chapter-list">
+            ${item.chapters.map((ch, idx) => {
+              const isRead = readSet.includes(idx);
+              return `
+                <div class="chapter-row" data-read-chapter="${idx}">
+                  <span>${escapeHtml(ch.title)}</span>
+                  <span class="${isRead ? "badge-read" : "card-meta"}">${isRead ? "Прочитано" : "Читать →"}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReader() {
+      const item = state.seriesList.find((s) => s.id === state.selectedSeriesId);
+      if (!item) return "";
+      const ch = item.chapters[state.selectedChapterIdx] || item.chapters[0];
+      const barClass = state.barsVisible ? "" : "hidden-bar";
+
+      return `
+        <div class="reader-wrap" style="background: ${state.readerBg};">
+          <div class="reader-bar top ${barClass}">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="btn" id="exitReaderBtn">← Тайтл</button>
+              <strong style="font-size:0.92rem;">${escapeHtml(item.title)} — ${escapeHtml(ch.title)}</strong>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <select id="widthSelect" class="btn" style="padding:6px 10px;">
+                <option value="620" ${state.readerWidth === 620 ? "selected" : ""}>Узко (620px)</option>
+                <option value="780" ${state.readerWidth === 780 ? "selected" : ""}>Норма (780px)</option>
+                <option value="980" ${state.readerWidth === 980 ? "selected" : ""}>Широко (980px)</option>
+              </select>
+              <select id="bgSelect" class="btn" style="padding:6px 10px;">
+                <option value="#0b0e14" ${state.readerBg === "#0b0e14" ? "selected" : ""}>Тёмный</option>
+                <option value="#1c1917" ${state.readerBg === "#1c1917" ? "selected" : ""}>Тёплый</option>
+                <option value="#e2e8f0" ${state.readerBg === "#e2e8f0" ? "selected" : ""}>Светлый</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="reader-canvas" id="readerCanvas" style="max-width: ${state.readerWidth}px;">
+            ${ch.panels.map((p) => `
+              <div class="panel-item">
+                ${p.startsWith("data:image") ? `<img src="${p}" alt="Кадр комикса" />` : p}
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="reader-bar bottom ${barClass}">
+            <button class="btn" id="prevChBtn" ${state.selectedChapterIdx <= 0 ? "disabled" : ""}>← Пред. глава</button>
+            <span class="card-meta">Глава ${state.selectedChapterIdx + 1} из ${item.chapters.length}</span>
+            <button class="btn btn-primary" id="nextChBtn" ${state.selectedChapterIdx >= item.chapters.length - 1 ? "disabled" : ""}>След. глава →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openCreateModal() {
+      const backdrop = document.getElementById("modalBackdrop");
+      const modal = document.getElementById("modalContent");
+      modal.innerHTML = `
+        <h2 style="margin-bottom: 14px;">Новая история в SHARK</h2>
+        <form id="createForm">
+          <div class="field">
+            <label>Название</label>
+            <input name="title" required placeholder="Например: Огни порта" />
+          </div>
+          <div class="field">
+            <label>Автор</label>
+            <input name="author" required placeholder="Ваше имя или псевдоним" />
+          </div>
+          <div class="field">
+            <label>Жанр</label>
+            <select name="genre">
+              <option>Экшен</option>
+              <option>Фэнтези</option>
+              <option>Повседневность</option>
+              <option>Романтика</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Описание</label>
+            <textarea name="description" rows="3" required placeholder="Коротко о сюжете..."></textarea>
+          </div>
+          <div class="field">
+            <label>Загрузить кадры первой главы (необязательно — если не выбрать, создастся демо-кадр)</label>
+            <input type="file" id="panelFiles" accept="image/*" multiple />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+            <button type="button" class="btn" id="closeModalBtn">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      `;
+      backdrop.classList.add("open");
+
+      document.getElementById("closeModalBtn").onclick = () => backdrop.classList.remove("open");
+      backdrop.onclick = (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      };
+
+      document.getElementById("createForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const files = Array.from(document.getElementById("panelFiles").files || []);
+        const panels = files.length
+          ? await Promise.all(files.map(readFileAsDataUrl))
+          : [makeSvgPanel(fd.get("title"), fd.get("author"), Math.floor(Math.random() * 360))];
+
+        const newSeries = {
+          id: "s-" + Date.now(),
+          title: fd.get("title").trim(),
+          author: fd.get("author").trim(),
+          genre: fd.get("genre"),
+          hue: Math.floor(Math.random() * 360),
+          description: fd.get("description").trim(),
+          coverDataUrl: panels[0] && panels[0].startsWith("data:image") ? panels[0] : null,
+          chapters: [
+            {
+              id: "c-" + Date.now(),
+              title: "Глава 1",
+              panels
+            }
+          ]
+        };
+
+        state.seriesList.unshift(newSeries);
+        saveSeries(state.seriesList);
+        backdrop.classList.remove("open");
+        state.view = "detail";
+        state.selectedSeriesId = newSeries.id;
+        render();
+      };
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function markChapterRead(seriesId, chIdx) {
+      const current = new Set(state.progress[seriesId] || []);
+      current.add(chIdx);
+      state.progress[seriesId] = Array.from(current);
+      saveProgress(state.progress);
+    }
+
+    function bindMainEvents() {
+      document.getElementById("logoBtn")?.addEventListener("click", () => {
+        state.view = "catalog";
+        render();
+      });
+      document.getElementById("catalogBtn")?.addEventListener("click", () => {
+        state.view = "catalog";
+        render();
+      });
+      document.getElementById("openCreateBtn")?.addEventListener("click", openCreateModal);
+      document.getElementById("backToCatalogBtn")?.addEventListener("click", () => {
+        state.view = "catalog";
+        render();
+      });
+
+      document.querySelectorAll("[data-open-series]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.selectedSeriesId = el.getAttribute("data-open-series");
+          state.view = "detail";
+          render();
+          window.scrollTo(0, 0);
+        });
+      });
+
+      document.querySelectorAll("[data-genre]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.genre = el.getAttribute("data-genre");
+          render();
+        });
+      });
+
+      const searchInput = document.getElementById("searchInput");
+      if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+          state.search = e.target.value;
+          render();
+          const nextInput = document.getElementById("searchInput");
+          if (nextInput) {
+            nextInput.focus();
+            nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+          }
+        });
+      }
+
+      document.querySelectorAll("[data-read-chapter]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const idx = Number(el.getAttribute("data-read-chapter") || 0);
+          state.selectedChapterIdx = idx;
+          state.view = "reader";
+          markChapterRead(state.selectedSeriesId, idx);
+          render();
+          window.scrollTo(0, 0);
+        });
+      });
+    }
+
+    function bindReaderEvents() {
+      document.getElementById("exitReaderBtn")?.addEventListener("click", () => {
+        state.view = "detail";
+        render();
+      });
+
+      document.getElementById("widthSelect")?.addEventListener("change", (e) => {
+        state.readerWidth = Number(e.target.value);
+        render();
+      });
+
+      document.getElementById("bgSelect")?.addEventListener("change", (e) => {
+        state.readerBg = e.target.value;
+        render();
+      });
+
+      document.getElementById("readerCanvas")?.addEventListener("click", () => {
+        state.barsVisible = !state.barsVisible;
+        render();
+      });
+
+      document.getElementById("prevChBtn")?.addEventListener("click", () => {
+        if (state.selectedChapterIdx > 0) {
+          state.selectedChapterIdx -= 1;
+          markChapterRead(state.selectedSeriesId, state.selectedChapterIdx);
+          render();
+          window.scrollTo(0, 0);
+        }
+      });
+
+      document.getElementById("nextChBtn")?.addEventListener("click", () => {
+        const item = state.seriesList.find((s) => s.id === state.selectedSeriesId);
+        if (item && state.selectedChapterIdx < item.chapters.length - 1) {
+          state.selectedChapterIdx += 1;
+          markChapterRead(state.selectedSeriesId, state.selectedChapterIdx);
+          render();
+          window.scrollTo(0, 0);
+        }
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
