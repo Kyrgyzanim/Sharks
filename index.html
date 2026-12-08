@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SHARK — Webtoon / Вебтун</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #141923;
+      --surface-2: #1c2331;
+      --border: #273142;
+      --text: #eef2f7;
+      --muted: #8b9bb4;
+      --accent: #00e5ff;
+      --accent-soft: rgba(0, 229, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 74px 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(11, 14, 20, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #000;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.25);
+    }
+
+    .logo-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .screen {
+      display: none;
+      padding: 14px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+    }
+
+    .tabs-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .tabs-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tab-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover {
+      height: 128px;
+      background: linear-gradient(160deg, var(--surface-2) 0%, #0b0e14 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .cover-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .badge-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 2px 7px 2px 3px;
+      border-radius: 999px;
+      background: rgba(11, 14, 20, 0.85);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .badge-brand img {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .badge-chapter {
+      align-self: flex-start;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini.accent {
+      border-color: rgba(0, 229, 255, 0.4);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .empty-box {
+      grid-column: 1 / -1;
+      padding: 24px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .profile-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px env(safe-area-inset-bottom, 6px);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark">
+        <img src="logo.png" alt="SHARK" onerror="this.style.display='none'; this.parentElement.textContent='S';" />
+      </div>
+      <div>
+        <div class="brand-title">SHARK</div>
+        <div class="brand-sub" id="header-sub">Webtoon · Вебтун</div>
+      </div>
+    </div>
+    <button type="button" class="lang-btn" id="lang-toggle">RU / KY</button>
+  </header>
+
+  <!-- Главная -->
+  <main id="screen-home" class="screen active">
+    <h1 class="section-title" id="home-title">Популярное</h1>
+    <div class="grid" id="home-grid"></div>
+  </main>
+
+  <!-- Поиск -->
+  <section id="screen-search" class="screen">
+    <h2 class="section-title" id="search-title">Поиск</h2>
+    <input type="search" id="search-input" class="search-input" placeholder="Название тайтла / Тайтлдин аты..." />
+    <div class="grid" id="search-grid"></div>
+  </section>
+
+  <!-- Библиотека -->
+  <section id="screen-library" class="screen">
+    <h2 class="section-title" id="library-title">Библиотека</h2>
+    <div class="tabs-row" id="library-tabs">
+      <button type="button" class="tab-btn active" data-lib-tab="reading" id="tab-reading">Читаю</button>
+      <button type="button" class="tab-btn" data-lib-tab="favorites" id="tab-favorites">Избранное</button>
+      <button type="button" class="tab-btn" data-lib-tab="history" id="tab-history">История</button>
+    </div>
+    <div class="grid" id="library-grid"></div>
+  </section>
+
+  <!-- Профиль -->
+  <section id="screen-profile" class="screen">
+    <h2 class="section-title" id="profile-title">Профиль</h2>
+    <div class="profile-card">
+      <img src="logo.png" alt="SHARK" class="profile-avatar" onerror="this.style.display='none';" />
+      <div>
+        <div style="font-size:15px; font-weight:700; margin-bottom:4px;">SHARK Reader</div>
+        <div id="profile-stats" style="font-size:13px; color:var(--muted); line-height:1.5;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Нижняя навигация -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-screen="home" id="nav-home">
+      <span>🏠</span>
+      <span id="nav-home-label">Главная</span>
+    </button>
+    <button type="button" class="nav-btn" data-screen="search" id="nav-search">
+      <span>🔍</span>
+      <span id="nav-search-label">Поиск</span>
+    </button>
+    <button type="button" class="nav-btn" data-screen="library" id="nav-library">
+      <span>📚</span>
+      <span id="nav-library-label">Библиотека</span>
+    </button>
+    <button type="button" class="nav-btn" data-screen="profile" id="nav-profile">
+      <span>👤</span>
+      <span id="nav-profile-label">Профиль</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "shark_catalog_state_v1";
+
+    const initialTitles = [
+      {
+        id: "t1",
+        ruTitle: "Тень над Ала-Тоо",
+        kyTitle: "Ала-Тоонун үстүндөгү көлөкө",
+        ruChapter: "Глава 14",
+        kyChapter: "14-бөлүм",
+        list: "reading"
+      },
+      {
+        id: "t2",
+        ruTitle: "Ночной курьер Бишкека",
+        kyTitle: "Бишкектин түнкү курьери",
+        ruChapter: "Глава 8",
+        kyChapter: "8-бөлүм",
+        list: "favorites"
+      },
+      {
+        id: "t3",
+        ruTitle: "Хроники железного ветра",
+        kyTitle: "Темир шамалдын жылнааматы",
+        ruChapter: "Глава 3",
+        kyChapter: "3-бөлүм",
+        list: "history"
+      },
+      {
+        id: "t4",
+        ruTitle: "Глубина синего шторма",
+        kyTitle: "Көк бороондун тереңдиги",
+        ruChapter: "Глава 21",
+        kyChapter: "21-бөлүм",
+        list: "none"
+      }
+    ];
+
+    let lang = "ru";
+    let currentScreen = "home";
+    let currentLibTab = "reading";
+
+    function loadTitles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initialTitles));
+          return initialTitles.slice();
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : initialTitles.slice();
+      } catch (_) {
+        return initialTitles.slice();
+      }
+    }
+
+    function saveTitles(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (_) {}
+    }
+
+    function setTitleList(id, targetList) {
+      const updated = loadTitles().map((item) =>
+        item.id === id ? Object.assign({}, item, { list: targetList }) : item
+      );
+      saveTitles(updated);
+      renderAll();
+    }
+
+    function cardHtml(item) {
+      const title = lang === "ru" ? item.ruTitle : item.kyTitle;
+      const chapter = lang === "ru" ? item.ruChapter : item.kyChapter;
+      const readBtn = lang === "ru" ? "Читать" : "Окуу";
+      const favBtn = lang === "ru" ? "В избр." : "Тандалга";
+      const removeBtn = lang === "ru" ? "Убрать" : "Өчүрүү";
+
+      return `
+        <article class="card">
+          <div class="cover">
+            <div class="cover-top-row">
+              <span class="badge-brand">
+                <img src="logo.png" alt="" onerror="this.style.display='none';" />
+                <span>SHARK</span>
+              </span>
+            </div>
+            <span class="badge-chapter">${chapter}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${title}</div>
+            <div class="card-actions">
+              <button type="button" class="btn-mini accent" onclick="setTitleList('${item.id}', 'reading')">${readBtn}</button>
+              ${
+                item.list !== "favorites"
+                  ? `<button type="button" class="btn-mini" onclick="setTitleList('${item.id}', 'favorites')">${favBtn}</button>`
+                  : `<button type="button" class="btn-mini" onclick="setTitleList('${item.id}', 'none')">${removeBtn}</button>`
+              }
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderLabels() {
+      document.getElementById("nav-home-label").textContent = lang === "ru" ? "Главная" : "Башкы";
+      document.getElementById("nav-search-label").textContent = lang === "ru" ? "Поиск" : "Издөө";
+      document.getElementById("nav-library-label").textContent = lang === "ru" ? "Библиотека" : "Китепкана";
+      document.getElementById("nav-profile-label").textContent = lang === "ru" ? "Профиль" : "Профиль";
+
+      document.getElementById("home-title").textContent = lang === "ru" ? "Популярное" : "Актуалдуу";
+      document.getElementById("search-title").textContent = lang === "ru" ? "Поиск" : "Издөө";
+      document.getElementById("library-title").textContent = lang === "ru" ? "Библиотека" : "Китепкана";
+      document.getElementById("profile-title").textContent = lang === "ru" ? "Профиль" : "Профиль";
+
+      document.getElementById("tab-reading").textContent = lang === "ru" ? "Читаю" : "Окуп жатам";
+      document.getElementById("tab-favorites").textContent = lang === "ru" ? "Избранное" : "Тандалгандар";
+      document.getElementById("tab-history").textContent = lang === "ru" ? "История" : "Тарых";
+    }
+
+    function renderHome() {
+      const items = loadTitles();
+      document.getElementById("home-grid").innerHTML = items.map(cardHtml).join("");
+    }
+
+    function renderSearch() {
+      const query = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      const items = loadTitles().filter((item) => {
+        if (!query) return true;
+        return (
+          item.ruTitle.toLowerCase().includes(query) ||
+          item.kyTitle.toLowerCase().includes(query)
+        );
+      });
+
+      const grid = document.getElementById("search-grid");
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty-box">${lang === "ru" ? "Ничего не найдено." : "Эч нерсе табылган жок."}</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(cardHtml).join("");
+    }
+
+    function renderLibrary() {
+      const items = loadTitles().filter((item) => item.list === currentLibTab);
+      const grid = document.getElementById("library-grid");
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty-box">${lang === "ru" ? "В этом разделе пока пусто." : "Бул бөлүмдө азырынча бош."}</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(cardHtml).join("");
+    }
+
+    function renderProfile() {
+      const items = loadTitles();
+      const readingCount = items.filter((i) => i.list === "reading").length;
+      const favCount = items.filter((i) => i.list === "favorites").length;
+      document.getElementById("profile-stats").textContent =
+        lang === "ru"
+          ? `Читаю: ${readingCount} · В избранном: ${favCount}`
+          : `Окуп жатам: ${readingCount} · Тандалгандарда: ${favCount}`;
+    }
+
+    function renderAll() {
+      renderLabels();
+      renderHome();
+      renderSearch();
+      renderLibrary();
+      renderProfile();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentScreen = btn.getAttribute("data-screen");
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+        document.getElementById(`screen-${currentScreen}`).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentLibTab = btn.getAttribute("data-lib-tab");
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderLibrary();
+      });
+    });
+
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      lang = lang === "ru" ? "ky" : "ru";
+      renderAll();
+    });
+
+    document.getElementById("search-input").addEventListener("input", renderSearch);
+
+    renderAll();
+  </script>
+</body>
+</html>
