@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SHARK — Webtoon / Вебтун</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #141923;
+      --surface-2: #1c2331;
+      --border: #273142;
+      --text: #eef2f7;
+      --muted: #8b9bb4;
+      --accent: #00e5ff;
+      --accent-soft: rgba(0, 229, 255, 0.14);
+      --gold: #f5b942;
+    }
+
+    body.light-theme {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-2: #e9eff7;
+      --border: #d0d9e6;
+      --text: #0f172a;
+      --muted: #55657d;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 76px 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Шапка */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .left-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #000;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .logo-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .top-btn.accent {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Боковое меню */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(82vw, 320px);
+      z-index: 70;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      overflow-y: auto;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 6px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .drawer-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--accent);
+      background: #000;
+      flex-shrink: 0;
+    }
+
+    .drawer-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .drawer-item:hover,
+    .drawer-item:active {
+      background: var(--surface-2);
+    }
+
+    .drawer-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 8px 6px;
+    }
+
+    /* Экраны */
+    .screen {
+      display: none;
+      padding: 14px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+    }
+
+    .tabs-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .tabs-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tab-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Карточки каталога */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover {
+      height: 136px;
+      background: linear-gradient(160deg, var(--surface-2) 0%, var(--bg) 100%);
+      background-size: cover;
+      background-position: center;
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(11,14,20,0.35) 0%, rgba(11,14,20,0.15) 55%, rgba(11,14,20,0.85) 100%);
+      pointer-events: none;
+    }
+
+    .cover-top-row,
+    .badge-chapter {
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px 2px 3px;
+      border-radius: 999px;
+      background: rgba(11, 14, 20, 0.85);
+      color: #eef2f7;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .badge-brand img {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .badge-chapter {
+      align-self: flex-start;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini.accent {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Профиль в стиле референса */
+    .profile-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .profile-avatar-lg {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--accent);
+      background: #000;
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+
+    .profile-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .panel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .panel-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .comments-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .comment-item {
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-box {
+      grid-column: 1 / -1;
+      padding: 24px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    /* Полноэкранные окна */
+    .overlay-view {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .overlay-view.open {
+      display: flex;
+    }
+
+    .overlay-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .reader-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .reader-page-img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      background: var(--surface);
+    }
+
+    .reader-story-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      line-height: 1.65;
+      font-size: 15px;
+      white-space: pre-line;
+    }
+
+    /* Нижняя навигация */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px env(safe-area-inset-bottom, 6px);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <!-- Верхняя панель -->
+  <header class="topbar">
+    <div class="left-group">
+      <button type="button" class="icon-btn" id="menu-open-btn" aria-label="Меню">☰</button>
+      <div class="logo-mark">
+        <img src="logo.png" alt="SHARK" onerror="this.style.display='none'; this.parentElement.textContent='S';" />
+      </div>
+      <div>
+        <div class="brand-title">SHARK</div>
+        <div class="brand-sub" id="header-sub">Webtoon · Вебтун</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="top-btn accent" id="open-add-btn">+ Добавить</button>
+      <button type="button" class="top-btn" id="lang-toggle">RU / KY</button>
+    </div>
+  </header>
+
+  <!-- Выдвижное боковое меню -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="side-drawer" class="drawer" aria-label="Боковое меню">
+    <div class="drawer-user">
+      <img src="logo.png" alt="SHARK" class="drawer-avatar" onerror="this.style.display='none';" />
+      <div>
+        <div id="drawer-username" style="font-size:15px;font-weight:800;">Бекназар</div>
+        <div style="font-size:11px;color:var(--muted);">SHARK Reader</div>
+      </div>
+    </div>
+
+    <button type="button" class="drawer-item" data-drawer-go="home">⭐ <span data-i18n="pick">Подбор</span></button>
+    <button type="button" class="drawer-item" data-drawer-go="library">❤️ <span data-i18n="mylist">Мой манга лист</span></button>
+    <button type="button" class="drawer-item" data-drawer-go="tops">🏆 <span data-i18n="tops">Топы</span></button>
+    <button type="button" class="drawer-item" data-drawer-go="search">👥 <span data-i18n="friends">Поиск друзей</span></button>
+    <button type="button" class="drawer-item" data-drawer-go="home">🔄 <span data-i18n="updates">Обновления</span></button>
+    <button type="button" class="drawer-item" data-drawer-action="premium">👑 <span data-i18n="premium">Премиум</span></button>
+    <button type="button" class="drawer-item" data-drawer-go="library">🔔 <span data-i18n="tracking">Отслеживаю</span></button>
+    <button type="button" class="drawer-item" data-drawer-action="about">ℹ️ <span data-i18n="about">О нас</span></button>
+    <button type="button" class="drawer-item" data-drawer-action="help">💬 <span data-i18n="help">Помощь</span></button>
+
+    <div class="drawer-divider"></div>
+
+    <button type="button" class="drawer-item" data-drawer-action="rename">⚙️ <span data-i18n="settings">Настройки</span></button>
+    <button type="button" class="drawer-item" data-drawer-action="theme">💎 <span data-i18n="theme">Смена темы</span></button>
+    <button type="button" class="drawer-item" data-drawer-go="profile">🚪 <span data-i18n="logout">Профиль</span></button>
+  </aside>
+
+  <!-- Главная -->
+  <main id="screen-home" class="screen active">
+    <h1 class="section-title" id="home-title">Популярное</h1>
+    <div class="grid" id="home-grid"></div>
+  </main>
+
+  <!-- Поиск -->
+  <section id="screen-search" class="screen">
+    <h2 class="section-title" id="search-title">Поиск</h2>
+    <input type="search" id="search-input" class="input-field" placeholder="Название тайтла / Тайтлдин аты..." />
+    <div class="grid" id="search-grid"></div>
+  </section>
+
+  <!-- Библиотека -->
+  <section id="screen-library" class="screen">
+    <h2 class="section-title" id="library-title">Библиотека</h2>
+    <div class="tabs-row" id="library-tabs">
+      <button type="button" class="tab-btn active" data-lib-tab="reading" id="tab-reading">Читаю</button>
+      <button type="button" class="tab-btn" data-lib-tab="favorites" id="tab-favorites">Избранное</button>
+      <button type="button" class="tab-btn" data-lib-tab="history" id="tab-history">История</button>
+    </div>
+    <div class="grid" id="library-grid"></div>
+  </section>
+
+  <!-- Профиль -->
+  <section id="screen-profile" class="screen">
+    <div class="profile-hero">
+      <img src="logo.png" alt="SHARK" class="profile-avatar-lg" onerror="this.style.display='none';" />
+      <h2 class="profile-name" id="profile-name">Бекназар</h2>
+      <div class="profile-sub" id="profile-sub">SHARK · Вебтун & Манга</div>
+      <button type="button" class="btn-full" id="edit-name-btn" style="max-width:220px;margin:0 auto;">Изменить имя</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-lbl" id="stat-chapters-lbl">Главы</div>
+        <div class="stat-val" id="stat-chapters-val">283</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-lbl" id="stat-avg-lbl">Средняя</div>
+        <div class="stat-val" style="color:var(--gold);">★ 0.0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-lbl" id="stat-pages-lbl">Страницы</div>
+        <div class="stat-val" id="stat-pages-val">12.1K</div>
+      </div>
+    </div>
+
+    <div class="panel-row" id="go-manga-list-row">
+      <div class="panel-row-left">📚 <span id="row-manga-list">Манга лист</span></div>
+      <span>›</span>
+    </div>
+
+    <div class="panel-row" id="go-tops-row">
+      <div class="panel-row-left">🏆 <span id="row-tops">Топы</span></div>
+      <span style="font-size:12px;color:var(--muted);">★ <span id="tops-count">4</span> ›</span>
+    </div>
+
+    <div class="comments-box">
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px;" id="comments-heading">Комментарии</div>
+      <div id="comments-list"></div>
+      <form id="comment-form">
+        <input type="text" id="comment-input" class="input-field" placeholder="Написать комментарий..." />
+        <button type="submit" class="btn-full" id="comment-submit-btn">Отправить</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Модалка добавления манги -->
+  <div id="add-modal" class="overlay-view">
+    <div class="overlay-header">
+      <strong id="add-modal-title" style="font-size:16px;">Добавить мангу</strong>
+      <button type="button" class="top-btn" id="close-add-btn">Закрыть</button>
+    </div>
+    <form id="add-manga-form" style="padding:14px;max-width:520px;width:100%;margin:0 auto;">
+      <label class="form-label" id="lbl-ru-title">Название (Русский) *</label>
+      <input type="text" id="inp-ru-title" class="input-field" placeholder="Например: Клинок Ала-Тоо" required />
+
+      <label class="form-label" id="lbl-ky-title">Аталышы (Кыргызча)</label>
+      <input type="text" id="inp-ky-title" class="input-field" placeholder="Мисалы: Ала-Тоо кылычы" />
+
+      <label class="form-label" id="lbl-chapter">Глава / Бөлүм</label>
+      <input type="text" id="inp-chapter" class="input-field" value="Глава 1" />
+
+      <label class="form-label" id="lbl-cover">Обложка (имя файла в репозитории или ссылка)</label>
+      <input type="text" id="inp-cover" class="input-field" placeholder="logo.png или https://..." />
+
+      <label class="form-label" id="lbl-pages">Страницы главы (ссылки через запятую или текст)</label>
+      <textarea id="textarea-content" class="input-field" rows="4" placeholder="page1.jpg, page2.jpg или текст первой главы..."></textarea>
+
+      <button type="submit" class="btn-full" id="submit-manga-btn">Сохранить в каталог</button>
+    </form>
+  </div>
+
+  <!-- Ридер -->
+  <div id="reader-view" class="overlay-view">
+    <div class="overlay-header">
+      <div style="min-width:0;">
+        <div id="reader-title" style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        <div id="reader-chapter" style="font-size:11px;color:var(--accent);"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button type="button" class="top-btn accent" id="reader-fav-btn">★</button>
+        <button type="button" class="top-btn" id="close-reader-btn">Назад</button>
+      </div>
+    </div>
+    <div class="reader-body" id="reader-body"></div>
+  </div>
+
+  <!-- Нижняя навигация -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-screen="home" id="nav-home">
+      <span>🏠</span>
+      <span id="nav-home-label">Главная</span>
+    </button>
+    <button type="button" class="nav-btn" data-screen="search" id="nav-search">
+      <span>🔍</span>
+      <span id="nav-search-label">Поиск</span>
+    </button>
+    <button type="button" class="nav-btn" data-screen="library" id="nav-library">
+      <span>📚</span>
+      <span id="nav-library-label">Библиотека</span>
+    </button>
+    <button type="button" class="nav-btn" data-screen="profile" id="nav-profile">
+      <span>👤</span>
+      <span id="nav-profile-label">Профиль</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "shark_catalog_state_v3";
+    const PROFILE_KEY = "shark_profile_state_v1";
+
+    const initialTitles = [
+      {
+        id: "t1",
+        ruTitle: "Тень над Ала-Тоо",
+        kyTitle: "Ала-Тоонун үстүндөгү көлөкө",
+        ruChapter: "Глава 14",
+        kyChapter: "14-бөлүм",
+        cover: "logo.png",
+        pages: ["logo.png"],
+        storyRu: "Ночной ветер спускался с горных хребтов, когда страж заметил знакомый силуэт на крыше старой башни...",
+        storyKy: "Тоо кыркаларынан түнкү шамал согуп турганда, сакчы эски мунаранын чатырынан тааныш караанды байкады...",
+        list: "reading"
+      },
+      {
+        id: "t2",
+        ruTitle: "Ночной курьер Бишкека",
+        kyTitle: "Бишкектин түнкү курьери",
+        ruChapter: "Глава 8",
+        kyChapter: "8-бөлүм",
+        cover: "",
+        pages: [],
+        storyRu: "Ровно в полночь на телефон пришёл заказ без обратного адреса — только координаты у южных ворот города.",
+        storyKy: "Түн ортосунда телефонго кайра дареги жок буйрутма келди — болгону шаардын түштүк дарбазасынын координаттары.",
+        list: "favorites"
+      },
+      {
+        id: "t3",
+        ruTitle: "Хроники железного ветра",
+        kyTitle: "Темир шамалдын жылнааматы",
+        ruChapter: "Глава 3",
+        kyChapter: "3-бөлүм",
+        cover: "",
+        pages: [],
+        storyRu: "В мире, где каждый клинок хранит память прошлого владельца, ученик впервые берёт в руки старую сталь.",
+        storyKy: "Ар бир кылыч мурунку ээсинин эс-тутумун сактаган дүйнөдө шакирт биринчи жолу эски болотту колуна алды.",
+        list: "history"
+      },
+      {
+        id: "t4",
+        ruTitle: "Глубина синего шторма",
+        kyTitle: "Көк бороондун тереңдиги",
+        ruChapter: "Глава 21",
+        kyChapter: "21-бөлүм",
+        cover: "",
+        pages: [],
+        storyRu: "Волны поднимались всё выше, но маяк на краю рифа продолжал подавать сигнал в темноту.",
+        storyKy: "Толкундар улам бийик көтөрүлүп жатты, бирок рифтин четиндеги маяк караңгылыкка белги берүүсүн токтоткон жок.",
+        list: "none"
+      }
+    ];
+
+    let lang = "ru";
+    let currentScreen = "home";
+    let currentLibTab = "reading";
+    let activeReaderId = null;
+
+    function loadTitles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initialTitles));
+          return initialTitles.slice();
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : initialTitles.slice();
+      } catch (_) {
+        return initialTitles.slice();
+      }
+    }
+
+    function saveTitles(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (_) {}
+    }
+
+    function loadProfile() {
+      const fallback = {
+        name: "Бекназар",
+        chapters: 283,
+        pages: "12.1K",
+        lightTheme: false,
+        comments: ["Отличный каталог SHARK, всё работает плавно!"]
+      };
+      try {
+        const raw = localStorage.getItem(PROFILE_KEY);
+        if (!raw) return fallback;
+        return Object.assign({}, fallback, JSON.parse(raw));
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function saveProfile(p) {
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+      } catch (_) {}
+    }
+
+    function applyTheme() {
+      const p = loadProfile();
+      document.body.classList.toggle("light-theme", Boolean(p.lightTheme));
+    }
+
+    function setScreen(screenName) {
+      currentScreen = screenName;
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-screen") === screenName);
+      });
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      const target = document.getElementById(`screen-${screenName}`);
+      if (target) target.classList.add("active");
+    }
+
+    function setTitleList(id, targetList) {
+      const updated = loadTitles().map((item) =>
+        item.id === id ? Object.assign({}, item, { list: targetList }) : item
+      );
+      saveTitles(updated);
+      renderAll();
+    }
+
+    function openReader(id) {
+      const items = loadTitles();
+      const item = items.find((t) => t.id === id);
+      if (!item) return;
+
+      activeReaderId = id;
+      if (item.list === "none") {
+        setTitleList(id, "reading");
+      }
+
+      document.getElementById("reader-title").textContent = lang === "ru" ? item.ruTitle : item.kyTitle;
+      document.getElementById("reader-chapter").textContent = lang === "ru" ? item.ruChapter : item.kyChapter;
+      document.getElementById("close-reader-btn").textContent = lang === "ru" ? "Назад" : "Артка";
+
+      const body = document.getElementById("reader-body");
+      let html = "";
+
+      if (Array.isArray(item.pages) && item.pages.length) {
+        html += item.pages
+          .map((src) => `<img src="${src}" alt="" class="reader-page-img" onerror="this.style.display='none';" />`)
+          .join("");
+      }
+
+      const story = lang === "ru" ? item.storyRu : item.storyKy;
+      if (story) {
+        html += `<div class="reader-story-box">${story}</div>`;
+      } else if (!html) {
+        html = `<div class="empty-box">${lang === "ru" ? "Страницы этой главы скоро появятся." : "Бул бөлүмдүн барактары жакында кошулат."}</div>`;
+      }
+
+      body.innerHTML = html;
+      document.getElementById("reader-view").classList.add("open");
+    }
+
+    function cardHtml(item) {
+      const title = lang === "ru" ? item.ruTitle : item.kyTitle;
+      const chapter = lang === "ru" ? item.ruChapter : item.kyChapter;
+      const readBtn = lang === "ru" ? "Читать" : "Окуу";
+      const favBtn = lang === "ru" ? "В избр." : "Тандалга";
+      const removeBtn = lang === "ru" ? "Убрать" : "Өчүрүү";
+      const coverStyle = item.cover ? `style="background-image:url('${item.cover}');"` : "";
+
+      return `
+        <article class="card">
+          <div class="cover" ${coverStyle} onclick="openReader('${item.id}')">
+            <div class="cover-top-row">
+              <span class="badge-brand">
+                <img src="logo.png" alt="" onerror="this.style.display='none';" />
+                <span>SHARK</span>
+              </span>
+            </div>
+            <span class="badge-chapter">${chapter}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title" onclick="openReader('${item.id}')">${title}</div>
+            <div class="card-actions">
+              <button type="button" class="btn-mini accent" onclick="openReader('${item.id}')">${readBtn}</button>
+              ${
+                item.list !== "favorites"
+                  ? `<button type="button" class="btn-mini" onclick="setTitleList('${item.id}', 'favorites')">${favBtn}</button>`
+                  : `<button type="button" class="btn-mini" onclick="setTitleList('${item.id}', 'none')">${removeBtn}</button>`
+              }
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderDrawerLabels() {
+      const map = lang === "ru"
+        ? {
+            pick: "Подбор",
+            mylist: "Мой манга лист",
+            tops: "Топы",
+            friends: "Поиск друзей",
+            updates: "Обновления",
+            premium: "Премиум",
+            tracking: "Отслеживаю",
+            about: "О нас",
+            help: "Помощь",
+            settings: "Настройки",
+            theme: "Смена темы",
+            logout: "Профиль"
+          }
+        : {
+            pick: "Тандоо",
+            mylist: "Менин манга тизмем",
+            tops: "Топтор",
+            friends: "Дос издөө",
+            updates: "Жаңылануулар",
+            premium: "Премиум",
+            tracking: "Көзөмөл",
+            about: "Биз жөнүндө",
+            help: "Жардам",
+            settings: "Жөндөөлөр",
+            theme: "Теманы алмаштыруу",
+            logout: "Профиль"
+          };
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (map[key]) el.textContent = map[key];
+      });
+    }
+
+    function renderLabels() {
+      document.getElementById("open-add-btn").textContent = lang === "ru" ? "+ Добавить" : "+ Кошуу";
+      document.getElementById("nav-home-label").textContent = lang === "ru" ? "Главная" : "Башкы";
+      document.getElementById("nav-search-label").textContent = lang === "ru" ? "Поиск" : "Издөө";
+      document.getElementById("nav-library-label").textContent = lang === "ru" ? "Библиотека" : "Китепкана";
+      document.getElementById("nav-profile-label").textContent = lang === "ru" ? "Профиль" : "Профиль";
+
+      document.getElementById("home-title").textContent = lang === "ru" ? "Популярное" : "Актуалдуу";
+      document.getElementById("search-title").textContent = lang === "ru" ? "Поиск" : "Издөө";
+      document.getElementById("library-title").textContent = lang === "ru" ? "Библиотека" : "Китепкана";
+
+      document.getElementById("tab-reading").textContent = lang === "ru" ? "Читаю" : "Окуп жатам";
+      document.getElementById("tab-favorites").textContent = lang === "ru" ? "Избранное" : "Тандалгандар";
+      document.getElementById("tab-history").textContent = lang === "ru" ? "История" : "Тарых";
+
+      document.getElementById("stat-chapters-lbl").textContent = lang === "ru" ? "Главы" : "Бөлүмдөр";
+      document.getElementById("stat-avg-lbl").textContent = lang === "ru" ? "Средняя" : "Орточо";
+      document.getElementById("stat-pages-lbl").textContent = lang === "ru" ? "Страницы" : "Барактар";
+      document.getElementById("row-manga-list").textContent = lang === "ru" ? "Манга лист" : "Манга тизме";
+      document.getElementById("row-tops").textContent = lang === "ru" ? "Топы" : "Топтор";
+      document.getElementById("comments-heading").textContent = lang === "ru" ? "Комментарии" : "Пикирлер";
+      document.getElementById("edit-name-btn").textContent = lang === "ru" ? "Изменить имя" : "Атын өзгөртүү";
+      document.getElementById("comment-submit-btn").textContent = lang === "ru" ? "Отправить" : "Жөнөтүү";
+
+      renderDrawerLabels();
+    }
+
+    function renderHome() {
+      document.getElementById("home-grid").innerHTML = loadTitles().map(cardHtml).join("");
+    }
+
+    function renderSearch() {
+      const query = (document.getElementById("search-input").value || "").trim().toLowerCase();
+      const items = loadTitles().filter((item) => {
+        if (!query) return true;
+        return (
+          item.ruTitle.toLowerCase().includes(query) ||
+          item.kyTitle.toLowerCase().includes(query)
+        );
+      });
+
+      const grid = document.getElementById("search-grid");
+      grid.innerHTML = items.length
+        ? items.map(cardHtml).join("")
+        : `<div class="empty-box">${lang === "ru" ? "Ничего не найдено." : "Эч нерсе табылган жок."}</div>`;
+    }
+
+    function renderLibrary() {
+      const items = loadTitles().filter((item) => item.list === currentLibTab);
+      const grid = document.getElementById("library-grid");
+      grid.innerHTML = items.length
+        ? items.map(cardHtml).join("")
+        : `<div class="empty-box">${lang === "ru" ? "В этом разделе пока пусто." : "Бул бөлүмдө азырынча бош."}</div>`;
+    }
+
+    function renderProfile() {
+      const p = loadProfile();
+      const titles = loadTitles();
+      document.getElementById("profile-name").textContent = p.name;
+      document.getElementById("drawer-username").textContent = p.name;
+      document.getElementById("stat-chapters-val").textContent = p.chapters;
+      document.getElementById("stat-pages-val").textContent = p.pages;
+      document.getElementById("tops-count").textContent = titles.length;
+
+      const listEl = document.getElementById("comments-list");
+      listEl.innerHTML = (p.comments || [])
+        .map((c) => `<div class="comment-item"><strong>${p.name}:</strong> ${c}</div>`)
+        .join("");
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderLabels();
+      renderHome();
+      renderSearch();
+      renderLibrary();
+      renderProfile();
+    }
+
+    // Боковое меню
+    const drawer = document.getElementById("side-drawer");
+    const backdrop = document.getElementById("drawer-backdrop");
+
+    function openDrawer() {
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+
+    document.getElementById("menu-open-btn").addEventListener("click", openDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    document.querySelectorAll("[data-drawer-go]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dest = btn.getAttribute("data-drawer-go");
+        if (dest === "tops") {
+          setScreen("home");
+        } else {
+          setScreen(dest);
+        }
+        closeDrawer();
+      });
+    });
+
+    document.querySelectorAll("[data-drawer-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = btn.getAttribute("data-drawer-action");
+        if (act === "theme") {
+          const p = loadProfile();
+          p.lightTheme = !p.lightTheme;
+          saveProfile(p);
+          applyTheme();
+        } else if (act === "rename") {
+          const p = loadProfile();
+          const nextName = prompt(lang === "ru" ? "Введите новое имя:" : "Жаңы атыңызды жазыңыз:", p.name);
+          if (nextName && nextName.trim()) {
+            p.name = nextName.trim();
+            saveProfile(p);
+            renderProfile();
+          }
+        } else if (act === "premium") {
+          alert(lang === "ru" ? "SHARK Reader — все функции доступны бесплатно." : "SHARK Reader — бардык функциялар акысыз жеткиликтүү.");
+        } else if (act === "about") {
+          alert("SHARK — двуязычный каталог вебтунов и манги (RU / KY).");
+        } else if (act === "help") {
+          alert(lang === "ru" ? "Нажмите «+ Добавить», чтобы добавить свою мангу или главу." : "Өз мангаңызды кошуу үчүн «+ Кошуу» баскычын басыңыз.");
+        }
+        closeDrawer();
+      });
+    });
+
+    // Нижняя навигация и вкладки
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setScreen(btn.getAttribute("data-screen"));
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentLibTab = btn.getAttribute("data-lib-tab");
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderLibrary();
+      });
+    });
+
+    document.getElementById("go-manga-list-row").addEventListener("click", () => setScreen("library"));
+    document.getElementById("go-tops-row").addEventListener("click", () => setScreen("home"));
+
+    document.getElementById("edit-name-btn").addEventListener("click", () => {
+      const p = loadProfile();
+      const nextName = prompt(lang === "ru" ? "Введите имя:" : "Атыңызды жазыңыз:", p.name);
+      if (nextName && nextName.trim()) {
+        p.name = nextName.trim();
+        saveProfile(p);
+        renderProfile();
+      }
+    });
+
+    document.getElementById("comment-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("comment-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      const p = loadProfile();
+      p.comments = p.comments || [];
+      p.comments.unshift(text);
+      saveProfile(p);
+      inp.value = "";
+      renderProfile();
+    });
+
+    // Язык и поиск
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      lang = lang === "ru" ? "ky" : "ru";
+      renderAll();
+    });
+
+    document.getElementById("search-input").addEventListener("input", renderSearch);
+
+    // Модалка добавления манги
+    document.getElementById("open-add-btn").addEventListener("click", () => {
+      document.getElementById("add-modal").classList.add("open");
+    });
+
+    document.getElementById("close-add-btn").addEventListener("click", () => {
+      document.getElementById("add-modal").classList.remove("open");
+    });
+
+    document.getElementById("add-manga-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ruTitle = document.getElementById("inp-ru-title").value.trim();
+      if (!ruTitle) return;
+
+      const kyTitle = document.getElementById("inp-ky-title").value.trim() || ruTitle;
+      const chapter = document.getElementById("inp-chapter").value.trim() || "Глава 1";
+      const cover = document.getElementById("inp-cover").value.trim();
+      const rawContent = document.getElementById("textarea-content").value.trim();
+
+      const isImageList = /\.(png|jpg|jpeg|webp|gif)(\s*,|\s*$)/i.test(rawContent);
+      const pages = isImageList
+        ? rawContent.split(",").map((s) => s.trim()).filter(Boolean)
+        : [];
+      const storyText = isImageList ? "" : rawContent;
+
+      const newItem = {
+        id: "t_" + Date.now(),
+        ruTitle,
+        kyTitle,
+        ruChapter: chapter,
+        kyChapter: chapter,
+        cover,
+        pages,
+        storyRu: storyText,
+        storyKy: storyText,
+        list: "reading"
+      };
+
+      const items = loadTitles();
+      items.unshift(newItem);
+      saveTitles(items);
+
+      const p = loadProfile();
+      p.chapters = Number(p.chapters || 0) + 1;
+      saveProfile(p);
+
+      e.target.reset();
+      document.getElementById("inp-chapter").value = "Глава 1";
+      document.getElementById("add-modal").classList.remove("open");
+      renderAll();
+    });
+
+    // Ридер
+    document.getElementById("close-reader-btn").addEventListener("click", () => {
+      document.getElementById("reader-view").classList.remove("open");
+    });
+
+    document.getElementById("reader-fav-btn").addEventListener("click", () => {
+      if (activeReaderId) {
+        setTitleList(activeReaderId, "favorites");
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
