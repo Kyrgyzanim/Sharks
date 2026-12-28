@@ -108,6 +108,13 @@
       font-weight: 600;
       cursor: pointer;
     }
+    #avatar { width: 100%; height: 26dvh; flex-shrink: 0; margin-top: 8px; }
+    #chat { min-height: 0; }
+    .eyes { transform-origin: 100px 108px; animation: blink 4s infinite; }
+    .mouth { transform-origin: 100px 137px; }
+    .talking .mouth { animation: talk .28s infinite alternate; }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    @keyframes talk { to { transform: scaleY(3); } }
   </style>
 </head>
 <body>
@@ -115,6 +122,20 @@
     <h1>Чолпон • Beta</h1>
     <div id="status">Нажмите микрофон и говорите</div>
   </header>
+
+  <svg id="avatar" viewBox="0 0 200 200" role="img" aria-label="Чолпон">
+    <path d="M45 105Q40 40 100 38Q160 40 155 105L165 190H35Z" fill="#2b1b24"/>
+    <path d="M55 200Q60 158 100 158Q140 158 145 200Z" fill="#b91c3c"/>
+    <path d="M78 164L100 188L122 164" fill="none" stroke="#fbbf24" stroke-width="5"/>
+    <ellipse cx="100" cy="108" rx="47" ry="52" fill="#f6d2b4"/>
+    <path d="M52 100Q55 60 100 60Q145 60 148 100Q125 92 112 70Q95 95 52 100Z" fill="#2b1b24"/>
+    <path d="M58 68Q62 22 100 22Q138 22 142 68Q100 54 58 68Z" fill="#b91c3c"/>
+    <path d="M60 62Q100 49 140 62" fill="none" stroke="#fbbf24" stroke-width="6"/>
+    <path d="M100 24Q82 2 70 8Q86 14 100 24Q96 0 108 1Q102 10 100 24Q116 3 130 10Q114 14 100 24" fill="#f8fafc"/>
+    <g class="eyes" fill="#3b2418"><ellipse cx="80" cy="108" rx="7" ry="9"/><ellipse cx="120" cy="108" rx="7" ry="9"/><circle cx="83" cy="104" r="2.5" fill="#fff"/><circle cx="123" cy="104" r="2.5" fill="#fff"/></g>
+    <circle cx="68" cy="126" r="7" fill="#f4a0a0"/><circle cx="132" cy="126" r="7" fill="#f4a0a0"/>
+    <ellipse class="mouth" cx="100" cy="137" rx="10" ry="3" fill="#a8324a"/>
+  </svg>
 
   <main id="chat">
     <div class="msg bot">Привет! Я Чолпон. Спроси, который час, попроси поставить таймер на 10 секунд или запомнить заметку.</div>
@@ -149,10 +170,44 @@
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "ru-RU";
       utter.rate = 1.05;
+      const avatar = document.getElementById("avatar");
+      utter.onstart = () => avatar.classList.add("talking");
+      utter.onend = utter.onerror = () => avatar.classList.remove("talking");
       window.speechSynthesis.speak(utter);
     }
 
-    function processCommand(rawText) {
+    // Вставьте сюда адрес вашего Cloudflare Worker
+    const AI_URL = "https://ВАШ-АДРЕС.workers.dev";
+    const history = [];
+
+    async function askAI(question) {
+      history.push({ role: "user", parts: [{ text: question }] });
+      statusEl.textContent = "Думаю...";
+      try {
+        const res = await fetch(AI_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ history: history.slice(-9) }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.reply) throw new Error(data.error || res.status);
+        history.push({ role: "model", parts: [{ text: data.reply }] });
+        return data.reply;
+      } catch (e) {
+        history.pop();
+        console.error(e);
+        return "Не получилось связаться с ИИ: " + e.message;
+      } finally {
+        statusEl.textContent = "Нажмите микрофон и говорите";
+      }
+    }
+
+    // iPhone разрешает озвучку только после нажатия
+    function unlockSpeech() {
+      window.speechSynthesis?.speak(new SpeechSynthesisUtterance(""));
+    }
+
+    async function processCommand(rawText) {
       const text = rawText.trim().toLowerCase();
       if (!text) return;
 
@@ -160,14 +215,14 @@
 
       let reply = "";
 
-      if (text.includes("привет") || text.includes("здравствуй") || text.includes("чолпон")) {
+      if (/^(привет|здравствуй|здравствуйте|чолпон)[\s!.,]*(чолпон)?[\s!.]*$/.test(text)) {
         reply = "Привет! Я Чолпон. Чем помочь?";
       } else if (text.includes("как тебя зовут") || text.includes("кто ты")) {
         reply = "Меня зовут Чолпон. Я твой голосовой помощник.";
-      } else if (text.includes("время") || text.includes("который час")) {
+      } else if (text.includes("который час") || text.includes("сколько времени")) {
         const now = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
         reply = `Сейчас ${now}.`;
-      } else if (text.includes("дата") || text.includes("какое число") || text.includes("день")) {
+      } else if (text.includes("какая дата") || text.includes("какое сегодня число") || text.includes("какой сегодня день")) {
         const date = new Date().toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
         reply = `Сегодня ${date}.`;
       } else if (text.includes("таймер")) {
@@ -200,7 +255,7 @@
         localStorage.removeItem("voice_notes");
         reply = "Все заметки удалены.";
       } else {
-        reply = `Я услышала: «${rawText}». Пока в бете работают команды: время, дата, таймер и заметки.`;
+        reply = await askAI(rawText);
       }
 
       addMessage(reply, "bot");
@@ -222,6 +277,7 @@
         micBtn.classList.add("listening");
         statusEl.textContent = "Слушаю...";
         window.speechSynthesis?.cancel();
+        document.getElementById("avatar").classList.remove("talking");
       };
 
       recognition.onresult = (event) => {
@@ -244,18 +300,21 @@
     }
 
     micBtn.addEventListener("click", () => {
+      unlockSpeech();
       if (!recognition) return;
       if (isListening) recognition.stop();
       else recognition.start();
     });
 
     sendBtn.addEventListener("click", () => {
+      unlockSpeech();
       processCommand(textInput.value);
       textInput.value = "";
     });
 
     textInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
+        unlockSpeech();
         processCommand(textInput.value);
         textInput.value = "";
       }
